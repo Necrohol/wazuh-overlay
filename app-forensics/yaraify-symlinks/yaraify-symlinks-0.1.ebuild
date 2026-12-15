@@ -13,29 +13,28 @@ S="${WORKDIR}"
 RDEPEND="
 	go? ( app-forensics/yrfy )
 	!go? ( python? ( app-forensics/yaraify ) )
-	wazuh? ( virtual/wazuh-agent )
+	wazuh? (
+		virtual/wazuh-agent
+		app-misc/jq
+	)
 "
 
 src_install() {
-	# 1. Cross-tool symlinks in /usr/bin and /usr/local/bin
-	dodir /usr/local/bin
-
+	# 1. Cross-tool compatibility symlinks in /usr/bin
 	if use go; then
-		# Expose Go binary under both names in /usr/bin and /usr/local/bin
 		dosym yrfy /usr/bin/yaraify
-		dosym ../../bin/yrfy /usr/local/bin/yrfy
-		dosym ../../bin/yrfy /usr/local/bin/yaraify
 	else
-		# Expose Python/Nuitka submit tool under unified names
 		dosym yaraify_submit /usr/bin/yaraify
 		dosym yaraify_submit /usr/bin/yrfy
-		dosym ../../bin/yaraify_submit /usr/local/bin/yaraify
-		dosym ../../bin/yaraify_submit /usr/local/bin/yrfy
 	fi
 
-	# 2. Wazuh Active Response integration in /var/ossec/active-response/bin/
+	# 2. Wazuh Active Response directory & AR shim in /var/ossec/active-response/bin/
 	if use wazuh; then
 		local ar_dir="/var/ossec/active-response/bin"
+		local wazuh_grp="wazuh"
+		has_version "net-analyzer/wazuh-server" && wazuh_grp="wazuh-manager"
+
+		diropts -o root -g "${wazuh_grp}" -m 0750
 		dodir "${ar_dir}"
 
 		if use go; then
@@ -49,5 +48,9 @@ src_install() {
 			done
 			dosym ../../../usr/bin/yaraify_submit "${ar_dir}/yaraify"
 		fi
+
+		# Install the Wazuh JSON-stdin Active Response shim
+		exeopts -o root -g "${wazuh_grp}" -m 0750
+		newexe "${FILESDIR}/yaraify-ar.sh" yaraify-ar
 	fi
 }
