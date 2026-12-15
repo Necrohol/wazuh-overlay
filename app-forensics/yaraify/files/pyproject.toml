@@ -30,3 +30,9 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel.hooks.nuitka]
 # Compiles scripts via Nuitka into native binaries/extensions
 nuitka-args = ["--standalone", "--onefile"]
+[build-system]
+requires = ["hatchling", "hatch-cythonize"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel.hooks.cythonize]
+include = ["*.py"]
