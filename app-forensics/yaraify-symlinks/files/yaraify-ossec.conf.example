@@ -1,0 +1,14 @@
+<ossec_config>
+  <command>
+    <name>yaraify-ar</name>
+    <executable>yaraify-ar</executable>
+    <timeout_allowed>no</timeout_allowed>
+  </command>
+
+  <active-response>
+    <command>yaraify-ar</command>
+    <location>local</location>
+    <!-- Trigger on FIM file added (554) or modified (550) -->
+    <rules_id>550,554</rules_id>
+  </active-response>
+</ossec_config>
