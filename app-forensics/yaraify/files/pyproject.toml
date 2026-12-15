@@ -1,0 +1,25 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "yaraify"
+version = "0.1.0"
+description = "CLI scripts for the abuse.ch YARAify API"
+requires-python = ">=3.9"
+dependencies = [
+    "requests",
+]
+
+[tool.hatch.build.targets.wheel]
+# Maps flat root .py scripts directly into site-packages
+packages = ["."]
+include = [
+    "upload_yara_rule.py",
+    "yaraify_check_taskid.py",
+    "yaraify_list_tasks.py",
+    "yaraify_lookup_hash.py",
+    "yaraify_lookup_yara-rule.py",
+    "yaraify_rescan.py",
+    "yaraify_submit.py",
+]
