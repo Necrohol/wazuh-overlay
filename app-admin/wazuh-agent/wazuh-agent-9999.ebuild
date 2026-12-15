@@ -4,7 +4,19 @@
 
 EAPI=8
 
-inherit git-r3
+inherit git-r3 optfeature
+
+pkg_postinst() {
+	optfeature "SQL-based system inventory and live endpoint telemetry" app-admin/osquery
+	optfeature "automated malware scanning via Active Response" app-forensics/yara
+	optfeature "Docker container runtime event monitoring" dev-python/docker
+	optfeature "firewall-based Active Response IP blocking" net-firewall/nftables net-firewall/iptables
+
+	if use inotify; then
+		elog "Real-time File Integrity Monitoring (FIM) requires sufficient fs.inotify.max_user_watches."
+	fi
+}
+
 
 DESCRIPTION="Wazuh open source security monitoring agent"
 HOMEPAGE="https://wazuh.com/"
