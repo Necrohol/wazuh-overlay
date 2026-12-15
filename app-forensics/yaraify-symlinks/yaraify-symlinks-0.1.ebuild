@@ -20,7 +20,6 @@ RDEPEND="
 "
 
 src_install() {
-	# 1. Cross-tool compatibility symlinks in /usr/bin
 	if use go; then
 		dosym yrfy /usr/bin/yaraify
 	else
@@ -28,7 +27,6 @@ src_install() {
 		dosym yaraify_submit /usr/bin/yrfy
 	fi
 
-	# 2. Wazuh Active Response directory & AR shim in /var/ossec/active-response/bin/
 	if use wazuh; then
 		local ar_dir="/var/ossec/active-response/bin"
 		local wazuh_grp="wazuh"
@@ -49,8 +47,23 @@ src_install() {
 			dosym ../../../usr/bin/yaraify_submit "${ar_dir}/yaraify"
 		fi
 
-		# Install the Wazuh JSON-stdin Active Response shim
 		exeopts -o root -g "${wazuh_grp}" -m 0750
 		newexe "${FILESDIR}/yaraify-ar.sh" yaraify-ar
+
+		# Install restricted env file for ABUSECH_API_KEY
+		insopts -o root -g "${wazuh_grp}" -m 0640
+		insinto /var/ossec/etc
+		newins - yaraify.env <<-EOF
+			# Set your abuse.ch Auth-Key for YARAify API queries
+			ABUSECH_API_KEY=""
+		EOF
+
+		# Install custom Wazuh rules if manager is installed
+		if has_version "net-analyzer/wazuh-server"; then
+			insinto /var/ossec/etc/rules
+			newins "${FILESDIR}/yaraify-rules.xml" yaraify_rules.xml
+		fi
+
+		dodoc "${FILESDIR}/yaraify-ossec.conf.example"
 	fi
 }
