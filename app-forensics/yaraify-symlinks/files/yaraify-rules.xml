@@ -1,0 +1,15 @@
+<group name="yaraify,threat_intel,">
+  <rule id="100510" level="3">
+    <program_name>yaraify-ar</program_name>
+    <description>YARAify Active Response lookup executed.</description>
+  </rule>
+
+  <rule id="100511" level="12">
+    <if_sid>100510</if_sid>
+    <match>yara_rule|MALWARE_|signature</match>
+    <description>YARAify threat intelligence match detected on endpoint file.</description>
+    <mitre>
+      <id>T1204</id>
+    </mitre>
+  </rule>
+</group>
